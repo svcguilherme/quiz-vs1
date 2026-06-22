@@ -1,0 +1,113 @@
+<section class="quiz-list-page" aria-labelledby="page-title">
+  <header class="page-header">
+    <h1 id="page-title">Quizzes</h1>
+    <button
+      class="btn btn-primary"
+      (click)="navigateToCreate()"
+      aria-label="Criar novo quiz"
+    >
+      + Novo Quiz
+    </button>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-error" role="alert" aria-live="assertive">
+      <p>{{ error() }}</p>
+      <button class="btn btn-link" (click)="loadQuizzes()">
+        Tentar novamente
+      </button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading" role="status" aria-live="polite">
+      <p>Carregando quizzes...</p>
+    </div>
+  }
+
+  @if (isEmpty()) {
+    <div class="empty-state" role="status">
+      <p>Nenhum quiz cadastrado.</p>
+      <p>Clique em "Novo Quiz" para começar.</p>
+    </div>
+  }
+
+  @if (!loading() && quizzes().length > 0) {
+    <div class="table-container" role="region" aria-label="Lista de quizzes">
+      <table aria-describedby="page-title">
+        <thead>
+          <tr>
+            <th scope="col">Título</th>
+            <th scope="col">Categoria</th>
+            <th scope="col">Perguntas</th>
+            <th scope="col">Última modificação</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (quiz of quizzes(); track quiz.id) {
+            <tr>
+              <td>{{ quiz.title }}</td>
+              <td>{{ quiz.category }}</td>
+              <td>{{ quiz.questionCount }}</td>
+              <td>{{ quiz.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td class="actions-cell">
+                <button
+                  class="btn btn-sm btn-secondary"
+                  (click)="navigateToEdit(quiz.id)"
+                  [attr.aria-label]="'Editar quiz ' + quiz.title"
+                >
+                  Editar
+                </button>
+                <button
+                  class="btn btn-sm btn-secondary"
+                  (click)="duplicateQuiz(quiz.id)"
+                  [attr.aria-label]="'Duplicar quiz ' + quiz.title"
+                >
+                  Duplicar
+                </button>
+                <button
+                  class="btn btn-sm btn-danger"
+                  (click)="requestDelete(quiz.id)"
+                  [attr.aria-label]="'Excluir quiz ' + quiz.title"
+                >
+                  Excluir
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (deleteTargetId()) {
+    <div
+      class="dialog-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-delete-title"
+    >
+      <div class="dialog">
+        <h2 id="confirm-delete-title">Confirmar exclusão</h2>
+        <p>
+          Tem certeza que deseja excluir o quiz
+          <strong>{{ deleteTargetTitle() }}</strong>?
+        </p>
+        <p class="dialog-warning">Esta ação não pode ser desfeita.</p>
+        <div class="dialog-actions">
+          <button
+            class="btn btn-secondary"
+            (click)="cancelDelete()"
+            autofocus
+          >
+            Cancelar
+          </button>
+          <button class="btn btn-danger" (click)="confirmDelete()">
+            Excluir
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>
